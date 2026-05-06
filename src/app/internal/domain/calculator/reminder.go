@@ -55,10 +55,15 @@ func ParseAndCalculateReminderDate(dueDate time.Time, timing string, calculator 
 	return time.Time{}, fmt.Errorf("unsupported timing format: %s", timing)
 }
 
-// IsSameDate checks if two dates are on the same day (ignoring time)
-func IsSameDate(d1, d2 time.Time) bool {
-	y1, m1, day1 := d1.Date()
-	y2, m2, day2 := d2.Date()
+// IsSameDate checks if two dates fall on the same calendar day in the given location.
+// Both inputs are converted to loc before comparison so callers cannot accidentally
+// compare timestamps that live in different time zones.
+func IsSameDate(d1, d2 time.Time, loc *time.Location) bool {
+	if loc == nil {
+		loc = time.UTC
+	}
+	y1, m1, day1 := d1.In(loc).Date()
+	y2, m2, day2 := d2.In(loc).Date()
 	return y1 == y2 && m1 == m2 && day1 == day2
 }
 
