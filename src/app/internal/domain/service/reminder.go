@@ -125,7 +125,7 @@ func (s *ReminderService) evaluateTimings(schedule *model.Schedule, config *mode
 			continue
 		}
 
-		if calculator.IsSameDate(reminderDate, today) {
+		if calculator.IsSameDate(reminderDate, today, config.Timezone) {
 			triggered = append(triggered, timing)
 		}
 	}

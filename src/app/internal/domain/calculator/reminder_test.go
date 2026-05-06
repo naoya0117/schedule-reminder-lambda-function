@@ -42,6 +42,28 @@ func TestParseAndCalculateReminderDate(t *testing.T) {
 	}
 }
 
+func TestIsSameDate_NormalizesAcrossTimezones(t *testing.T) {
+	jst := time.FixedZone("JST", 9*3600)
+
+	// Notion may return UTC midnight for a date-only value that the user authored as
+	// "May 2 (JST)". 2026-05-01 15:00 UTC is the same wall-clock day as 2026-05-02 00:00 JST.
+	dueUTC := time.Date(2026, 5, 1, 15, 0, 0, 0, time.UTC)
+	todayJST := time.Date(2026, 5, 2, 8, 0, 0, 0, jst)
+
+	if !IsSameDate(dueUTC, todayJST, jst) {
+		t.Fatalf("expected %s and %s to be the same date in JST", dueUTC, todayJST)
+	}
+
+	// Without timezone normalization the previous implementation would treat these as the
+	// same date because both .Date() calls happened to land on May 2 in their own zones,
+	// masking the bug. Pin the regression: a UTC timestamp whose JST day is May 3 must not
+	// equal a JST "today" of May 2.
+	rolledOverUTC := time.Date(2026, 5, 2, 15, 30, 0, 0, time.UTC) // = 2026-05-03 00:30 JST
+	if IsSameDate(rolledOverUTC, todayJST, jst) {
+		t.Fatalf("expected %s (May 3 in JST) to differ from %s", rolledOverUTC, todayJST)
+	}
+}
+
 func TestFormatDaysText(t *testing.T) {
 	tests := []struct {
 		timing string

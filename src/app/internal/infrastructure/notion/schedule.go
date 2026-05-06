@@ -104,7 +104,7 @@ func (c *Client) parseSchedule(page notionapi.Page, config *model.ReminderConfig
 
 	// Store all properties for template rendering
 	for key, prop := range page.Properties {
-		schedule.Properties[key] = extractPropertyValue(prop)
+		schedule.Properties[key] = extractPropertyValue(prop, config.Timezone)
 	}
 
 	return schedule, nil
@@ -154,7 +154,7 @@ func formatFormulaValue(formula notionapi.Formula) string {
 }
 
 // extractPropertyValue extracts the value from a Notion property
-func extractPropertyValue(prop notionapi.Property) interface{} {
+func extractPropertyValue(prop notionapi.Property, tz *time.Location) interface{} {
 	switch p := prop.(type) {
 	case *notionapi.TitleProperty:
 		if len(p.Title) > 0 {
@@ -178,7 +178,11 @@ func extractPropertyValue(prop notionapi.Property) interface{} {
 		return values
 	case *notionapi.DateProperty:
 		if p.Date != nil && p.Date.Start != nil {
-			return time.Time(*p.Date.Start).Format("2006-01-02")
+			t := time.Time(*p.Date.Start)
+			if tz != nil {
+				t = t.In(tz)
+			}
+			return t.Format("2006-01-02")
 		}
 	case *notionapi.PeopleProperty:
 		var names []string

@@ -21,9 +21,16 @@ func BuildMessage(schedule *model.Schedule, config *model.ReminderConfig, timing
 
 	message := template
 
+	dueInTZ := schedule.DueDate
+	if config.Timezone != nil {
+		dueInTZ = schedule.DueDate.In(config.Timezone)
+	}
+
 	// Replace variables
 	message = strings.ReplaceAll(message, "{title}", schedule.Title)
-	message = strings.ReplaceAll(message, "{due_date}", schedule.DueDate.Format("2006-01-02"))
+	message = strings.ReplaceAll(message, "{due_date}", dueInTZ.Format("2006-01-02"))
+	message = strings.ReplaceAll(message, "{due_time}", dueInTZ.Format("15:04"))
+	message = strings.ReplaceAll(message, "{due_datetime}", dueInTZ.Format("2006-01-02 15:04"))
 	message = strings.ReplaceAll(message, "{days_text}", calculator.FormatDaysText(timing))
 	message = strings.ReplaceAll(message, "{url}", schedule.NotionURL)
 	message = strings.ReplaceAll(message, "{description}", schedule.Description)
