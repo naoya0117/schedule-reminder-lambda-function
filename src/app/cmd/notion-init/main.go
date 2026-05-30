@@ -192,19 +192,19 @@ func masterDatabaseProperties(opts options) notionapi.PropertyConfigs {
 			Type:        notionapi.PropertyConfigTypeMultiSelect,
 			MultiSelect: notionapi.Select{Options: toOptions(opts.reminderTimingOptions)},
 		},
-	"通知チャネル": &notionapi.SelectPropertyConfig{
-		Type:   notionapi.PropertyConfigTypeSelect,
-		Select: notionapi.Select{Options: toOptions(opts.notificationChannels)},
-	},
-	"Webhook URL": &notionapi.URLPropertyConfig{
-		Type: notionapi.PropertyConfigTypeURL,
-	},
-	"チャネルアクセストークン": &notionapi.RichTextPropertyConfig{
-		Type: notionapi.PropertyConfigTypeRichText,
-	},
-	"LINE送信先ID": &notionapi.RichTextPropertyConfig{
-		Type: notionapi.PropertyConfigTypeRichText,
-	},
+		"通知チャネル": &notionapi.SelectPropertyConfig{
+			Type:   notionapi.PropertyConfigTypeSelect,
+			Select: notionapi.Select{Options: toOptions(opts.notificationChannels)},
+		},
+		"Webhook URL": &notionapi.URLPropertyConfig{
+			Type: notionapi.PropertyConfigTypeURL,
+		},
+		"チャネルアクセストークン": &notionapi.RichTextPropertyConfig{
+			Type: notionapi.PropertyConfigTypeRichText,
+		},
+		"LINE送信先ID": &notionapi.RichTextPropertyConfig{
+			Type: notionapi.PropertyConfigTypeRichText,
+		},
 	}
 }
 
@@ -230,7 +230,7 @@ func buildScheduleDatabaseRequest(opts options) *notionapi.DatabaseCreateRequest
 				Type:        notionapi.PropertyConfigTypeMultiSelect,
 				MultiSelect: notionapi.Select{Options: toOptions(opts.reminderTimingOptions)},
 			},
-			"メッセージテンプレート": &notionapi.RichTextPropertyConfig{
+			"リマインドメッセージ": &notionapi.RichTextPropertyConfig{
 				Type: notionapi.PropertyConfigTypeRichText,
 			},
 		},
@@ -256,10 +256,10 @@ func buildSampleConfigProperties(opts options, scheduleDBID string) notionapi.Pr
 			Type:   notionapi.PropertyTypeSelect,
 			Select: notionapi.Option{Name: opts.sampleNotification},
 		},
-	"Webhook URL": &notionapi.URLProperty{
-		Type: notionapi.PropertyTypeURL,
-		URL:  opts.sampleWebhookURL,
-	},
+		"Webhook URL": &notionapi.URLProperty{
+			Type: notionapi.PropertyTypeURL,
+			URL:  opts.sampleWebhookURL,
+		},
 	}
 
 	if opts.sampleChannelToken != "" {
