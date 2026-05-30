@@ -5,14 +5,14 @@ import (
 	"schedule-reminder/internal/domain/calculator"
 	"schedule-reminder/internal/domain/model"
 	"strings"
+	"time"
 )
 
 // BuildMessage builds a notification message from template
 func BuildMessage(schedule *model.Schedule, config *model.ReminderConfig, timing string) string {
 	template := config.MessageTemplate
 	if schedule.MessageTemplate != "" {
-		// Use schedule-specific template as-is when provided.
-		return schedule.MessageTemplate
+		template = schedule.MessageTemplate
 	}
 	if template == "" {
 		// Default template
@@ -40,6 +40,27 @@ func BuildMessage(schedule *model.Schedule, config *model.ReminderConfig, timing
 		placeholder := fmt.Sprintf("{%s}", strings.ToLower(key))
 		if value != nil {
 			message = strings.ReplaceAll(message, placeholder, fmt.Sprintf("%v", value))
+		}
+	}
+
+	return normalizeDueDateTimeText(message, schedule.DueDate, dueInTZ)
+}
+
+func normalizeDueDateTimeText(message string, dueDate, dueInTZ time.Time) string {
+	utcDue := dueDate.In(time.UTC)
+	formats := []string{
+		"2006年01月02日 15:04",
+		"2006年1月2日 15:04",
+		"2006-01-02 15:04",
+		"2006/01/02 15:04",
+		"2006-01-02T15:04",
+	}
+
+	for _, format := range formats {
+		from := utcDue.Format(format)
+		to := dueInTZ.Format(format)
+		if from != to {
+			message = strings.ReplaceAll(message, from, to)
 		}
 	}
 

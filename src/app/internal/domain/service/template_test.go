@@ -46,3 +46,25 @@ func TestBuildMessage_DueTimeConvertsFromUTC(t *testing.T) {
 		t.Fatalf("expected 21:00 in JST, got %q", got)
 	}
 }
+
+func TestBuildMessage_NormalizesUTCDateTimeInScheduleMessage(t *testing.T) {
+	jst := time.FixedZone("JST", 9*3600)
+	due := time.Date(2026, 6, 6, 21, 0, 0, 0, jst)
+
+	schedule := &model.Schedule{
+		Title:           "親とのMTG",
+		DueDate:         due,
+		MessageTemplate: "件名：予定のお知らせ\n\n2026年06月06日 12:00（7日後）に親とのMTGがあります。",
+	}
+	config := &model.ReminderConfig{
+		Timezone: jst,
+	}
+
+	got := BuildMessage(schedule, config, "1日前")
+	if !strings.Contains(got, "2026年06月06日 21:00") {
+		t.Fatalf("expected JST time in message, got %q", got)
+	}
+	if strings.Contains(got, "2026年06月06日 12:00") {
+		t.Fatalf("expected UTC time to be replaced, got %q", got)
+	}
+}
